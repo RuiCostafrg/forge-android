@@ -1,5 +1,14 @@
 # Forge for Android
 
+<details>
+<summary>Meet the Workshop mascot 🐾</summary>
+
+![Illustrated brindle Workshop dog, forge-android mascot](docs/workshop-mascot.gif)
+
+[More project mascots at Rui’s Workshop](https://rui-dog-portfolio.joseruiacosta.chatgpt.site).
+
+</details>
+
 A native Kotlin / Jetpack Compose gym tracker that stores everything on the device.
 English interface, kilograms, Sunday-first calendars. Android 8.0+ (API 26).
 
