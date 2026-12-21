@@ -137,5 +137,42 @@ class CoreTests {
         assertEquals("", seed.originalNotes)
         assertEquals(exerciseLibrary, seed.exercises)
     }
+    @Test fun warmupOnlyFinishPolicyMatchesLeanModel() {
+        val file = File(System.getProperty("forge.root"), "docs/proofs/finish_policy_cases.json")
+        val cases = JSONObject(file.readText()).getJSONArray("cases")
+        assertTrue(cases.length() >= 14)
+        for (i in 0 until cases.length()) {
+            val case = cases.getJSONObject(i)
+            val exercisesJson = case.getJSONArray("exercises")
+            val exercises = (0 until exercisesJson.length()).map { e ->
+                val setsJson = exercisesJson.getJSONArray(e)
+                val sets = (0 until setsJson.length()).map { s ->
+                    val entry = setsJson.getJSONObject(s)
+                    SetEntry(
+                        weight = entry.getInt("units").toString(),
+                        reps = if (entry.getBoolean("positiveReps")) "1" else "0",
+                        done = entry.getBoolean("done"),
+                        warmup = entry.getBoolean("warmup")
+                    )
+                }
+                WorkoutExercise("ex$e", "Exercise $e", "Test", sets)
+            }
+            val workout = Workout(
+                id = "session", name = "Policy", type = WorkoutType.CUSTOM,
+                date = today(), startedAt = 1000, finishedAt = null, exercises = exercises
+            )
+            val state = AppState(sessions = listOf(workout))
+            assertEquals("case $i working sets", case.getInt("expectedWorkingSets"), workout.workingSets)
+            assertEquals("case $i volume", case.getDouble("expectedVolumeUnits"), workout.volume, 0.0001)
+            if (case.getBoolean("expectedFinish")) {
+                val finished = Training.finish(state, workout.id, 2000).sessions.single()
+                assertEquals(2000L, finished.finishedAt)
+            } else {
+                var rejected = false
+                try { Training.finish(state, workout.id, 2000) } catch (e: IllegalArgumentException) { rejected = true }
+                assertTrue("case $i should not finish", rejected)
+            }
+        }
+    }
 
 }
