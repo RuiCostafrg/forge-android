@@ -1,3 +1,5 @@
+![forge-android banner](assets/readme-banner.svg)
+
 # Forge for Android
 
 **Log a workout without creating an account.** Pick a saved routine, record your sets and see the previous weight next time. Forge keeps the journal on your phone, even when the gym has no signal.
